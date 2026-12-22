@@ -313,18 +313,19 @@ grep("CAZyme|KEGG", names(combined_data), value = TRUE)
 
 Preliminary analysis revealed that CAZymes composition correlated with soil carbon stocks the most and is thus kept in the final SEM
 
+
 ```{r}
 
 library(lme4)
 library(piecewiseSEM)
 
 m.sem <- psem(
-  lmer(pH ~ Organic + Conventional + depth_numerical + (1|plot), data = df),
-  lmer(Al_ox ~ pH + Organic + Conventional + depth_numerical + (1|plot), data = df),
-  lmer(Fe_ox ~ pH + Organic + Conventional + (1|plot), data = df),
-  lmer(log_root ~ Organic + Conventional + depth_numerical + (1|plot), data = df),
-  lm(CAZyme_PCoA1 ~ depth_numerical + pH + Fe_ox, data = df),
-  lm(C ~ CAZyme_PCoA1 + depth_numerical + Al_ox + log_root, data = df),
+  lmer(pH ~ Organic + Conventional + depth_numerical + (1|plot/sampling_position), data = df),
+  lmer(Al_ox ~ pH + Organic + Conventional + depth_numerical + (1|plot/sampling_position), data = df),
+  lmer(Fe_ox ~ pH + Organic + Conventional + (1|plot/sampling_position), data = df),
+  lmer(log_root ~ Organic + Conventional + depth_numerical + (1|plot/sampling_position), data = df),
+  lmer(CAZyme_PCoA1 ~ depth_numerical + pH + Fe_ox + (1|plot/sampling_position), data = df),
+  lmer(C ~ CAZyme_PCoA1 + depth_numerical + Al_ox + log_root + (1|plot/sampling_position), data = df),
   data = df
 )
 

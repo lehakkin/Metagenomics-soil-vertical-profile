@@ -69,14 +69,14 @@ CAZy_family
 # Initialize an empty list to store the taxa
 abund.taxa <- list()
 
-for (i in meta$sample_type) {
+for (i in meta$treatment) {
   for (j in meta$depth) {
-    x <- sample_names(sample_data(CAZy_family)[sample_data(CAZy_family)$sample_type == i & sample_data(CAZy_family)$depth == j,])
+    x <- sample_names(sample_data(CAZy_family)[sample_data(CAZy_family)$treatment == i & sample_data(CAZy_family)$depth == j,])
 
 # Calculate taxa mean of the selected samples
 top20 <- head(sort(rowMeans(otu_table(CAZy_family)[,x]), decreasing = TRUE), 20)
 
-result_name <- paste("sample_type", i, "depth", j, sep = "_")
+result_name <- paste("treatment", i, "depth", j, sep = "_")
 
 abund.taxa[[result_name]] <- top20
   }
@@ -142,8 +142,8 @@ Note! I will not do Z-transforming the data before plotting the heatmap. Instead
 
 ```{r}
 meta <- meta(CAZy_family_pruned)
-meta$sample_type <- as.factor(meta$sample_type)
-meta$sample_type <- factor(meta$sample_type, levels=c('forest', 'meadow', 'organic', 'conventional'))
+meta$treatment <- as.factor(meta$treatment)
+meta$treatment <- factor(meta$treatment, levels=c('forest', 'meadow', 'organic', 'conventional'))
 
 meta$Depth <- gsub("...", "-", meta$depth, fixed = TRUE)
 
@@ -164,19 +164,19 @@ data_subset <- as(otu_table(CAZy_family_pruned_z), "matrix")
 data_subset <- as.matrix(data_subset)
 
 # add annotations "Depth" and "Treatment"
-my_sample_col <- data.frame(meta[c("Depth", "sample_type")], row.names = row.names(meta))
+my_sample_col <- data.frame(meta[c("Depth", "treatment")], row.names = row.names(meta))
 colnames(my_sample_col) <- c("Depth", "Treatment")
 
 
 x <- as.data.frame(t(data_subset))
 y <- as.data.frame(my_sample_col)
-colnames(y) <- c("Depth", "sample_type")
+colnames(y) <- c("Depth", "treatment")
 z <- dplyr::left_join(rownames_to_column(x), rownames_to_column(y), by=c("rowname" = "rowname"))
 colnames(z)[1] <- "ID"
 
 # make into mean per treatment and soil layer
 f <- z %>%
-  group_by(sample_type, Depth) %>%
+  group_by(treatment, Depth) %>%
   summarise_all(mean)
 
 # remove ID column
@@ -184,10 +184,10 @@ f <- f[ , -3]
 
 # make new ID column, which is the soiltypedepth
 library(stringr)
-f$ID <- str_c(f$sample_type, '_', f$Depth)
+f$ID <- str_c(f$treatment, '_', f$Depth)
 
 # make new df with just sample type, depth and sampletypedepth
-df <- f[c("sample_type", "Depth", "ID")]
+df <- f[c("treatment", "Depth", "ID")]
 # remove extra columns from f
 f2 <- f[, -c(1, 2, 43)]
 # column into rownames
@@ -223,7 +223,7 @@ my_colour <- list(
   Depth = c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA", '30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
 )
 
-# Add gap between sample_types
+# Add gap between treatments
 gp_col <- which(diff(as.numeric(factor(my_sample_col3$Treatment))) != 0)
 
 # Order the tax table - first by family, then by family (both alphabetically)
@@ -286,8 +286,8 @@ Note! I will not do Z-transforming the data before plotting the heatmap. Instead
 
 ```{r}
 meta <- meta(CAZy_family)
-meta$sample_type <- as.factor(meta$sample_type)
-meta$sample_type <- factor(meta$sample_type, levels=c('forest', 'meadow', 'organic', 'conventional'))
+meta$treatment <- as.factor(meta$treatment)
+meta$treatment <- factor(meta$treatment, levels=c('forest', 'meadow', 'organic', 'conventional'))
 
 meta$Depth <- gsub("...", "-", meta$depth, fixed = TRUE)
 
@@ -308,19 +308,19 @@ data_subset <- as(otu_table(CAZy_family_pruned_z), "matrix")
 data_subset <- as.matrix(data_subset)
 
 # add annotations "Depth" and "Treatment"
-my_sample_col <- data.frame(meta[c("Depth", "sample_type")], row.names = row.names(meta))
+my_sample_col <- data.frame(meta[c("Depth", "treatment")], row.names = row.names(meta))
 colnames(my_sample_col) <- c("Depth", "Treatment")
 
 
 x <- as.data.frame(t(data_subset))
 y <- as.data.frame(my_sample_col)
-colnames(y) <- c("Depth", "sample_type")
+colnames(y) <- c("Depth", "treatment")
 z <- dplyr::left_join(rownames_to_column(x), rownames_to_column(y), by=c("rowname" = "rowname"))
 colnames(z)[1] <- "ID"
 
 # make into mean per treatment and soil layer
 f <- z %>%
-  group_by(sample_type, Depth) %>%
+  group_by(treatment, Depth) %>%
   summarise_all(mean)
 
 # remove ID column
@@ -328,10 +328,10 @@ f <- f[ , -3]
 
 # make new ID column, which is the soiltypedepth
 library(stringr)
-f$ID <- str_c(f$sample_type, '_', f$Depth)
+f$ID <- str_c(f$treatment, '_', f$Depth)
 
 # make new df with just sample type, depth and sampletypedepth
-df <- f[c("sample_type", "Depth", "ID")]
+df <- f[c("treatment", "Depth", "ID")]
 # remove extra columns from f
 f2 <- f[, -c(1, 2, 11)]
 # column into rownames
@@ -367,7 +367,7 @@ my_colour <- list(
   Depth = c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA", '30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
 )
 
-# Add gap between sample_types
+# Add gap between treatments
 gp_col <- which(diff(as.numeric(factor(my_sample_col3$Treatment))) != 0)
 
 # Order the tax table - first by family, then by family (both alphabetically)
@@ -448,7 +448,7 @@ Env. variables
 ```{r}
 # Post-Hoc Projections of environmental variables
 # envfit in vegan projects points onto vectors that have maximum correlation with corresponding environmental variables
-pcoa.env12 <- envfit(pcoa, meta[ ,c("pH_H2O", "EC_uScm", "C_g_per_kg", "N_gkg", "TP_gkg", "sample_type", "depth_numerical", "DOC_mgkg", "Pinorg_mgkg", "Porg_mgkg", "log_root", "C_per_N", "Feox_mmolkg", "Alox_mmolkg", "oxides_mmolkg", "PH2O_mgkg")], na.rm = TRUE, choices=c(1:2), permutations = 999)
+pcoa.env12 <- envfit(pcoa, meta[ ,c("pH_H2O", "EC_uScm", "C_g_per_kg", "N_gkg", "TP_gkg", "treatment", "depth_numerical", "DOC_mgkg", "Pinorg_mgkg", "Porg_mgkg", "log_root", "C_per_N", "Feox_mmolkg", "Alox_mmolkg", "oxides_mmolkg", "PH2O_mgkg")], na.rm = TRUE, choices=c(1:2), permutations = 999)
 
 
 # main effects
@@ -467,7 +467,7 @@ To plot (classical) mds (which is equivalent to PCoA) with ggplot a new datashee
 
 ```{r}
 site.scrs <- as.data.frame(scores(pcoa, display = "sites")) #save pcoa results into dataframe
-site.scrs <- cbind(site.scrs, soil_type = meta$sample_type) #add grouping variable "soil_type" to dataframe
+site.scrs <- cbind(site.scrs, soil_type = meta$treatment) #add grouping variable "soil_type" to dataframe
 site.scrs <- cbind(site.scrs, depth = meta$depth) #add grouping variable of depth
 
 head(site.scrs)
@@ -538,7 +538,7 @@ Get axis %
 #First lets run the PCoA with phyloseq to get the axis percentages (plot_ordination gives axis percentages)
 
 GP.ord <- ordinate(ps_x, "PCoA", "bray")
-p2 = plot_ordination(ps_x, GP.ord, type="samples", color="sample_type", shape="depth")
+p2 = plot_ordination(ps_x, GP.ord, type="samples", color="treatment", shape="depth")
 p2
 ```
 
@@ -615,7 +615,7 @@ No forest!
 
 ```{r}
 #To remove those from your phyloseq object
-ps_x <- subset_samples(ps_x, sample_type!="forest")
+ps_x <- subset_samples(ps_x, treatment!="forest")
 #This will return a ps object with the samples removed
 ps_x
 
@@ -648,7 +648,7 @@ Betadisper first calculates the average distance of group members to the group c
 for management type
 
 ```{r}
-anova(betadisper(ps_RA_bray, meta$sample_type))
+anova(betadisper(ps_RA_bray, meta$treatment))
 ```
          
 
@@ -682,7 +682,7 @@ First, I will do PERMANOVA so that I include all management types (later without
 
 ```{r}
 # first with just soil type and strata option
-adonis2(formula = ps_RA_bray~ sample_type, data = meta, permutations = 999, method = "bray", by = "margin", strata = meta$depth)
+adonis2(formula = ps_RA_bray~ treatment, data = meta, permutations = 999, method = "bray", by = "margin", strata = meta$depth)
 ```
 
  treatment is significant
@@ -692,7 +692,7 @@ Depth
 
 ```{r}
 # first with just soil type and strata option
-adonis2(formula = ps_RA_bray~ depth, data = meta, permutations = 999, method = "bray", by = "margin", strata = meta$sample_type)
+adonis2(formula = ps_RA_bray~ depth, data = meta, permutations = 999, method = "bray", by = "margin", strata = meta$treatment)
 ```
 
 
@@ -703,7 +703,7 @@ adonis2(formula = ps_RA_bray~ depth, data = meta, permutations = 999, method = "
 
 ```{r}
 set.seed(1)
-final <- adonis2(formula = ps_RA_bray ~depth * sample_type, data = meta, permutations = 9999, method = "bray", by = "terms")
+final <- adonis2(formula = ps_RA_bray ~depth * treatment, data = meta, permutations = 9999, method = "bray", by = "terms", strata = meta$core)
 final
 ```
 
@@ -750,7 +750,7 @@ tax <- as.data.frame(tax_table(ps_x))
 
 ```{r}
 #To remove those from your phyloseq object
-ps_x <- subset_samples(ps_x, sample_type!="forest")
+ps_x <- subset_samples(ps_x, treatment!="forest")
 #This will return a ps object with the samples removed
 ps_x
 
@@ -800,7 +800,7 @@ metadata$Layer[metadata$Layer=="40-80"] <- "40-80 cm"
 metadata$Layer <- as.factor(metadata$Layer)
 levels(metadata$Layer)
 
-metadata$Treatment <- metadata$sample_type
+metadata$Treatment <- metadata$treatment
 metadata$Treatment <- as.character(metadata$Treatment)
 
 metadata$Treatment[metadata$Treatment=="forest"] <- "Forest"
@@ -829,7 +829,7 @@ metadata$Treatment[metadata$Treatment=="conventional"] <- "Conventional"
 
 ```{r}
 #To remove those from your phyloseq object
-ps_x <- subset_samples(ps_x, sample_type!="forest" & sample_type!="meadow")
+ps_x <- subset_samples(ps_x, treatment!="forest" & treatment!="meadow")
 #This will return a ps object with the samples removed
 ps_x
 
@@ -879,7 +879,7 @@ metadata$Layer[metadata$Layer=="40-80"] <- "40-80 cm"
 metadata$Layer <- as.factor(metadata$Layer)
 levels(metadata$Layer)
 
-metadata$Treatment <- metadata$sample_type
+metadata$Treatment <- metadata$treatment
 metadata$Treatment <- as.character(metadata$Treatment)
 
 metadata$Treatment[metadata$Treatment=="forest"] <- "Forest"
@@ -946,7 +946,7 @@ Remove forest
 
 ```{r}
 #To remove those from your phyloseq object
-ps_y <- subset_samples(ps_x, sample_type!="forest")
+ps_y <- subset_samples(ps_x, treatment!="forest")
 #This will return a ps object with the samples removed
 ps_y
 
@@ -970,7 +970,7 @@ ps_y
 #create data table
 FG_df <-  psmelt(ps_y)
 
-FG_df$treatment <- factor(FG_df$sample_type, 
+FG_df$treatment <- factor(FG_df$treatment, 
                             levels = c("meadow", "organic", "conventional"))
 
 levels(FG_df$treatment)
@@ -1084,7 +1084,7 @@ print(fig)
 
 
 ```{r}
-mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
+mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot/core), 
               data = df2, 
               beta_family(link = "logit"),
               dispformula = ~ depth,  # Variance varies by depth!
@@ -1094,7 +1094,7 @@ mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot),
 
 # 2. Check model diagnostics
 summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
+Anova(mx, type = "III", test = "Chisq")  # Type II tests
 
 # 3. Validate residuals
 sim_res <- simulateResiduals(mx, n = 250)
@@ -1120,7 +1120,7 @@ anova(mx0, mx)  # If p < 0.05, include dispformula
 
 ```{r}
 # 1. Fit model (with singular fit - this is fine!)
-m1 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
+m1 <- glmmTMB(Abundance ~ depth * treatment + (1|plot/core), 
               data = df2, 
               beta_family(link = "logit"),
               dispformula = ~ depth,  # Variance varies by depth!
@@ -1130,30 +1130,9 @@ m1 <- glmmTMB(Abundance ~ depth * treatment + (1|plot),
 
 # 2. Check model diagnostics
 summary(m1)
-Anova(m1, type = "II", test = "Chisq")  # Type II tests
+Anova(m1, type = "III", test = "Chisq")  # Type II tests
 
 ##########################
-
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m1, type = "response", re.form = NA)
-
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m1, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m1$frame$Abundance
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
 
 # 3. Validate residuals
 sim_res <- simulateResiduals(m1, n = 250)
@@ -1235,1014 +1214,8 @@ print(p_treatment_main)
 
 
 
+etc
 
-
-# B) CE
-
-```{r}
-levels(FG_df$OTU)
-```
-
-
-```{r}
-taxa <- "CE"
-
-# Construct a data.frame with the selected
-# taxonomic group and grouping
-# relative
-df2 <- filter(FG_df, OTU == taxa)
-```
-
-
-
-
-# 1. Data distribution
-
-```{r}
-# Basic density plot in ggplot2
-ggplot(df2, aes(x = Abundance)) +
-  geom_density()
-```
-
-
-
-
-```{r}
-shapiro.test(df2$Abundance)
-```
-
-
---> long_tailed (Gamma) distribution
-
-
-
-
-```{r}
-fig <- df2 %>%
-  group_by(treatment, depth_numerical) %>%
-  summarise(
-    mean = mean(Abundance, na.rm = TRUE),
-    se = sd(Abundance, na.rm = TRUE) / sqrt(n())
-  ) %>%
-  ungroup() %>%
-  ggplot(aes(
-    y = mean,
-    x = depth_numerical,
-    color = treatment
-  )) +
-  geom_line(position = position_dodge(1.2)) +
-  geom_point(size = 2, position = position_dodge(1.2)) +
-  geom_errorbar(
-    aes(ymin = mean - se, ymax = mean + se),
-    width = 0.3,
-    position = position_dodge(1.2),
-    linetype = "solid",
-    alpha = 0.5
-  ) +
-  coord_flip() +
-  scale_x_reverse() +
-  scale_colour_manual(values = MyPalette) +
-  labs(
-    x = "Soil layer",
-    y = "Proportion",
-    color = "Treatment"
-  ) +
-  theme_cowplot() +
-  theme(
-    axis.text = element_text(size = 18),
-    axis.title = element_text(size = 22, face = "bold"),
-    legend.text = element_text(size = 22),
-    legend.title = element_text(size = 22),
-    plot.title = element_text(size = 22, hjust = 0.5),
-    panel.border = element_rect(colour = "black", fill = NA, size = 0.5),
-    strip.text = element_text(size = 22, face = "bold")
-  ) +
-  scale_x_reverse(
-    breaks = c(60, 35, 25, 15, 5),
-    labels = c("40-80 cm", "30-40 cm", "20-30 cm", "10-20 cm", "0-10 cm")
-  ) + theme(legend.title=element_blank())
-
-print(fig)
-```
-
-
-
-# 2. GLMM 
-
-
-
-
-```{r}
-mx <- glmmTMB(Abundance ~ depth * treatment, 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(mx, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-# 1. Test if you need it:
-mx0 <- glmmTMB(Abundance ~ depth * treatment, 
-              data = df2, 
-              beta_family(link = "logit"),
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# Likelihood ratio test
-anova(mx0, mx)  # If p < 0.05, include dispformula
-```
-
-
-
-
-
-
-# 3. Final model: m2
-
-
-```{r}
-# 1. Fit model (with singular fit - this is fine!)
-m2 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(m2)
-Anova(m2, type = "II", test = "Chisq")  # Type II tests
-
-##########################
-
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m2, type = "response", re.form = NA)
-
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m2, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m2$frame$Abundance
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(m2, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-
-##########################
-
-# Force emmeans to always calculate back-transformed real-scale proportions (0 to 1)
-# while performing pairwise tests safely on the internal logit scale.
-
-library(emmeans)
-library(multcomp)
-
-# =========================================================================
-# 1. INTERACTION POST-HOC 
-# =========================================================================
-
-# Option A: Comparing treatments within each specific depth
-emm_inter_A <- emmeans(m2, ~ treatment | depth, type = "response")
-# Get Letters:
-cld_interaction_A <- as.data.frame(cld(emm_inter_A, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_A <- as.data.frame(contrast(emm_inter_A, method = "pairwise", adjust = "sidak"))
-
-
-# Option B: Comparing depths within each specific treatment
-emm_inter_B <- emmeans(m2, ~ depth | treatment, type = "response")
-# Get Letters:
-cld_interaction_B <- as.data.frame(cld(emm_inter_B, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_B <- as.data.frame(contrast(emm_inter_B, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 2. DEPTH MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_depth_main <- emmeans(m2, ~ depth, type = "response")
-# Get Letters:
-cld_depth_main <- as.data.frame(cld(emm_depth_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_depth_main <- as.data.frame(contrast(emm_depth_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 3. TREATMENT MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_treatment_main <- emmeans(m2, ~ treatment, type = "response")
-# Get Letters:
-cld_treatment_main <- as.data.frame(cld(emm_treatment_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_treatment_main <- as.data.frame(contrast(emm_treatment_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 4. Print all outputs to your console
-# =========================================================================
-print("--- Interaction: Treatment within Depth (LETTERS & P-VALUES) ---")
-print(cld_interaction_A)
-print(p_interaction_A)
-
-print("--- Interaction: Depth within Treatment (LETTERS & P-VALUES) ---")
-print(cld_interaction_B)
-print(p_interaction_B)
-
-print("--- Main Effect: Depth (LETTERS & P-VALUES) ---")
-print(cld_depth_main)
-print(p_depth_main)
-
-print("--- Main Effect: Treatment (LETTERS & P-VALUES) ---")
-print(cld_treatment_main)
-print(p_treatment_main)
-
-
-```
-
-
-
-# C) GH
-
-```{r}
-levels(FG_df$OTU)
-```
-
-
-```{r}
-taxa <- "GH"
-
-# Construct a data.frame with the selected
-# taxonomic group and grouping
-# relative
-df2 <- filter(FG_df, OTU == taxa)
-```
-
-
-
-
-# 1. Data distribution
-
-```{r}
-# Basic density plot in ggplot2
-ggplot(df2, aes(x = Abundance)) +
-  geom_density()
-```
-
-
-
-
-```{r}
-shapiro.test(df2$Abundance)
-```
-
-
---> left-skewed (beta) to normal distribution
-
-
-
-
-
-```{r}
-fig <- df2 %>%
-  group_by(treatment, depth_numerical) %>%
-  summarise(
-    mean = mean(Abundance, na.rm = TRUE),
-    se = sd(Abundance, na.rm = TRUE) / sqrt(n())
-  ) %>%
-  ungroup() %>%
-  ggplot(aes(
-    y = mean,
-    x = depth_numerical,
-    color = treatment
-  )) +
-  geom_line(position = position_dodge(1.2)) +
-  geom_point(size = 2, position = position_dodge(1.2)) +
-  geom_errorbar(
-    aes(ymin = mean - se, ymax = mean + se),
-    width = 0.3,
-    position = position_dodge(1.2),
-    linetype = "solid",
-    alpha = 0.5
-  ) +
-  coord_flip() +
-  scale_x_reverse() +
-  scale_colour_manual(values = MyPalette) +
-  labs(
-    x = "Soil layer",
-    y = "Proportion",
-    color = "Treatment"
-  ) +
-  theme_cowplot() +
-  theme(
-    axis.text = element_text(size = 18),
-    axis.title = element_text(size = 22, face = "bold"),
-    legend.text = element_text(size = 22),
-    legend.title = element_text(size = 22),
-    plot.title = element_text(size = 22, hjust = 0.5),
-    panel.border = element_rect(colour = "black", fill = NA, size = 0.5),
-    strip.text = element_text(size = 22, face = "bold")
-  ) +
-  scale_x_reverse(
-    breaks = c(60, 35, 25, 15, 5),
-    labels = c("40-80 cm", "30-40 cm", "20-30 cm", "10-20 cm", "0-10 cm")
-  ) + theme(legend.title=element_blank())
-
-print(fig)
-```
-
-
-
-# 2. GLMM 
-
-
-
-
-```{r}
-mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(mx, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-# 1. Test if you need it:
-mx0 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# Likelihood ratio test
-anova(mx0, mx)  # If p < 0.05, include dispformula
-```
-
-
-
-
-
-
-
-# 3. Final model: m3
-
-
-
-```{r}
-# 1. Fit model (with singular fit - this is fine!)
-m3 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(m3)
-Anova(m3, type = "II", test = "Chisq")  # Type II tests
-
-##########################
-
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m3, type = "response", re.form = NA)
-
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m3, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m3$frame$Abundance
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(m3, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-
-##########################
-
-# Force emmeans to always calculate back-transformed real-scale proportions (0 to 1)
-# while performing pairwise tests safely on the internal logit scale.
-
-library(emmeans)
-library(multcomp)
-
-# =========================================================================
-# 1. INTERACTION POST-HOC 
-# =========================================================================
-
-# Option A: Comparing treatments within each specific depth
-emm_inter_A <- emmeans(m3, ~ treatment | depth, type = "response")
-# Get Letters:
-cld_interaction_A <- as.data.frame(cld(emm_inter_A, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_A <- as.data.frame(contrast(emm_inter_A, method = "pairwise", adjust = "sidak"))
-
-
-# Option B: Comparing depths within each specific treatment
-emm_inter_B <- emmeans(m3, ~ depth | treatment, type = "response")
-# Get Letters:
-cld_interaction_B <- as.data.frame(cld(emm_inter_B, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_B <- as.data.frame(contrast(emm_inter_B, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 2. DEPTH MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_depth_main <- emmeans(m3, ~ depth, type = "response")
-# Get Letters:
-cld_depth_main <- as.data.frame(cld(emm_depth_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_depth_main <- as.data.frame(contrast(emm_depth_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 3. TREATMENT MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_treatment_main <- emmeans(m3, ~ treatment, type = "response")
-# Get Letters:
-cld_treatment_main <- as.data.frame(cld(emm_treatment_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_treatment_main <- as.data.frame(contrast(emm_treatment_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 4. Print all outputs to your console
-# =========================================================================
-print("--- Interaction: Treatment within Depth (LETTERS & P-VALUES) ---")
-print(cld_interaction_A)
-print(p_interaction_A)
-
-print("--- Interaction: Depth within Treatment (LETTERS & P-VALUES) ---")
-print(cld_interaction_B)
-print(p_interaction_B)
-
-print("--- Main Effect: Depth (LETTERS & P-VALUES) ---")
-print(cld_depth_main)
-print(p_depth_main)
-
-print("--- Main Effect: Treatment (LETTERS & P-VALUES) ---")
-print(cld_treatment_main)
-print(p_treatment_main)
-
-
-```
-
-
-
-
-# C) GT
-
-```{r}
-levels(FG_df$OTU)
-```
-
-
-```{r}
-taxa <- "GT"
-
-# Construct a data.frame with the selected
-# taxonomic group and grouping
-# relative
-df2 <- filter(FG_df, OTU == taxa)
-```
-
-
-
-
-# 1. Data distribution
-
-```{r}
-# Basic density plot in ggplot2
-ggplot(df2, aes(x = Abundance)) +
-  geom_density()
-```
-
-
-
-
-```{r}
-shapiro.test(df2$Abundance)
-```
-
-
---> normal to moderate tailed (right-skewed) distribution
-
-
-
-
-```{r}
-fig <- df2 %>%
-  group_by(treatment, depth_numerical) %>%
-  summarise(
-    mean = mean(Abundance, na.rm = TRUE),
-    se = sd(Abundance, na.rm = TRUE) / sqrt(n())
-  ) %>%
-  ungroup() %>%
-  ggplot(aes(
-    y = mean,
-    x = depth_numerical,
-    color = treatment
-  )) +
-  geom_line(position = position_dodge(1.2)) +
-  geom_point(size = 2, position = position_dodge(1.2)) +
-  geom_errorbar(
-    aes(ymin = mean - se, ymax = mean + se),
-    width = 0.3,
-    position = position_dodge(1.2),
-    linetype = "solid",
-    alpha = 0.5
-  ) +
-  coord_flip() +
-  scale_x_reverse() +
-  scale_colour_manual(values = MyPalette) +
-  labs(
-    x = "Soil layer",
-    y = "Proportion",
-    color = "Treatment"
-  ) +
-  theme_cowplot() +
-  theme(
-    axis.text = element_text(size = 18),
-    axis.title = element_text(size = 22, face = "bold"),
-    legend.text = element_text(size = 22),
-    legend.title = element_text(size = 22),
-    plot.title = element_text(size = 22, hjust = 0.5),
-    panel.border = element_rect(colour = "black", fill = NA, size = 0.5),
-    strip.text = element_text(size = 22, face = "bold")
-  ) +
-  scale_x_reverse(
-    breaks = c(60, 35, 25, 15, 5),
-    labels = c("40-80 cm", "30-40 cm", "20-30 cm", "10-20 cm", "0-10 cm")
-  ) + theme(legend.title=element_blank())
-
-print(fig)
-```
-
-
-
-# 2. GLMM 
-
-
-
-
-```{r}
-mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(mx, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-# 1. Test if you need it:
-mx0 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# Likelihood ratio test
-anova(mx0, mx)  # If p < 0.05, include dispformula
-```
-
-
-
-
-
-
-
-# 3. Final model: m4
-
-
-```{r}
-# 1. Fit model (with singular fit - this is fine!)
-m4 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              beta_family(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(m4)
-Anova(m4, type = "II", test = "Chisq")  # Type II tests
-
-##########################
-
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m4, type = "response", re.form = NA)
-
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m4, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m4$frame$Abundance
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(m4, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-
-##########################
-
-# Force emmeans to always calculate back-transformed real-scale proportions (0 to 1)
-# while performing pairwise tests safely on the internal logit scale.
-
-library(emmeans)
-library(multcomp)
-
-# =========================================================================
-# 1. INTERACTION POST-HOC 
-# =========================================================================
-
-# Option A: Comparing treatments within each specific depth
-emm_inter_A <- emmeans(m4, ~ treatment | depth, type = "response")
-# Get Letters:
-cld_interaction_A <- as.data.frame(cld(emm_inter_A, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_A <- as.data.frame(contrast(emm_inter_A, method = "pairwise", adjust = "sidak"))
-
-
-# Option B: Comparing depths within each specific treatment
-emm_inter_B <- emmeans(m4, ~ depth | treatment, type = "response")
-# Get Letters:
-cld_interaction_B <- as.data.frame(cld(emm_inter_B, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_B <- as.data.frame(contrast(emm_inter_B, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 2. DEPTH MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_depth_main <- emmeans(m4, ~ depth, type = "response")
-# Get Letters:
-cld_depth_main <- as.data.frame(cld(emm_depth_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_depth_main <- as.data.frame(contrast(emm_depth_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 3. TREATMENT MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_treatment_main <- emmeans(m4, ~ treatment, type = "response")
-# Get Letters:
-cld_treatment_main <- as.data.frame(cld(emm_treatment_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_treatment_main <- as.data.frame(contrast(emm_treatment_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 4. Print all outputs to your console
-# =========================================================================
-print("--- Interaction: Treatment within Depth (LETTERS & P-VALUES) ---")
-print(cld_interaction_A)
-print(p_interaction_A)
-
-print("--- Interaction: Depth within Treatment (LETTERS & P-VALUES) ---")
-print(cld_interaction_B)
-print(p_interaction_B)
-
-print("--- Main Effect: Depth (LETTERS & P-VALUES) ---")
-print(cld_depth_main)
-print(p_depth_main)
-
-print("--- Main Effect: Treatment (LETTERS & P-VALUES) ---")
-print(cld_treatment_main)
-print(p_treatment_main)
-
-
-```
-
-
-
-
-# D) PL
-
-```{r}
-levels(FG_df$OTU)
-```
-
-
-```{r}
-taxa <- "PL"
-
-# Construct a data.frame with the selected
-# taxonomic group and grouping
-# relative
-df2 <- filter(FG_df, OTU == taxa)
-```
-
-
-
-
-# 1. Data distribution
-
-```{r}
-# Basic density plot in ggplot2
-ggplot(df2, aes(x = Abundance)) +
-  geom_density()
-```
-
-
-
-
-```{r}
-shapiro.test(df2$Abundance)
-```
-
-
---> right-skewed (gamma) distribution
-
-
-
-
-
-```{r}
-fig <- df2 %>%
-  group_by(treatment, depth_numerical) %>%
-  summarise(
-    mean = mean(Abundance, na.rm = TRUE),
-    se = sd(Abundance, na.rm = TRUE) / sqrt(n())
-  ) %>%
-  ungroup() %>%
-  ggplot(aes(
-    y = mean,
-    x = depth_numerical,
-    color = treatment
-  )) +
-  geom_line(position = position_dodge(1.2)) +
-  geom_point(size = 2, position = position_dodge(1.2)) +
-  geom_errorbar(
-    aes(ymin = mean - se, ymax = mean + se),
-    width = 0.3,
-    position = position_dodge(1.2),
-    linetype = "solid",
-    alpha = 0.5
-  ) +
-  coord_flip() +
-  scale_x_reverse() +
-  scale_colour_manual(values = MyPalette) +
-  labs(
-    x = "Soil layer",
-    y = "Proportion",
-    color = "Treatment"
-  ) +
-  theme_cowplot() +
-  theme(
-    axis.text = element_text(size = 18),
-    axis.title = element_text(size = 22, face = "bold"),
-    legend.text = element_text(size = 22),
-    legend.title = element_text(size = 22),
-    plot.title = element_text(size = 22, hjust = 0.5),
-    panel.border = element_rect(colour = "black", fill = NA, size = 0.5),
-    strip.text = element_text(size = 22, face = "bold")
-  ) +
-  scale_x_reverse(
-    breaks = c(60, 35, 25, 15, 5),
-    labels = c("40-80 cm", "30-40 cm", "20-30 cm", "10-20 cm", "0-10 cm")
-  ) + theme(legend.title=element_blank())
-
-print(fig)
-```
-
-
-
-# 2. GLMM 
-
-
-
-
-```{r}
-mx <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              ordbeta(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# 2. Check model diagnostics
-summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(mx, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-# 1. Test if you need it:
-mx0 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              ordbeta(link = "logit"),
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-# Likelihood ratio test
-anova(mx0, mx)  # If p < 0.05, include dispformula
-```
-
-
-
-
-
-
-# 3. Final model: m5
-
-
-
-```{r}
-# 1. Fit model (with singular fit - this is fine!)
-m5 <- glmmTMB(Abundance ~ depth * treatment + (1|plot), 
-              data = df2, 
-              ordbeta(link = "logit"),
-              dispformula = ~ depth,  # Variance varies by depth!
-              control = glmmTMBControl(
-                optCtrl = list(iter.max = 1000, eval.max = 1000)
-              ))
-
-
-# 2. Check model diagnostics
-summary(m5)
-Anova(m5, type = "II", test = "Chisq")  # Type II tests
-
-##########################
-
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m5, type = "response", re.form = NA)
-
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m5, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m5$frame$Abundance
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
-
-# 3. Validate residuals
-sim_res <- simulateResiduals(m5, n = 250)
-plot(sim_res)
-testResiduals(sim_res)
-
-
-##########################
-
-# Force emmeans to always calculate back-transformed real-scale proportions (0 to 1)
-# while performing pairwise tests safely on the internal logit scale.
-
-library(emmeans)
-library(multcomp)
-
-# =========================================================================
-# 1. INTERACTION POST-HOC 
-# =========================================================================
-
-# Option A: Comparing treatments within each specific depth
-emm_inter_A <- emmeans(m5, ~ treatment | depth, type = "response")
-# Get Letters:
-cld_interaction_A <- as.data.frame(cld(emm_inter_A, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_A <- as.data.frame(contrast(emm_inter_A, method = "pairwise", adjust = "sidak"))
-
-
-# Option B: Comparing depths within each specific treatment
-emm_inter_B <- emmeans(m5, ~ depth | treatment, type = "response")
-# Get Letters:
-cld_interaction_B <- as.data.frame(cld(emm_inter_B, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_interaction_B <- as.data.frame(contrast(emm_inter_B, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 2. DEPTH MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_depth_main <- emmeans(m5, ~ depth, type = "response")
-# Get Letters:
-cld_depth_main <- as.data.frame(cld(emm_depth_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_depth_main <- as.data.frame(contrast(emm_depth_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 3. TREATMENT MAIN EFFECT POST-HOC 
-# =========================================================================
-
-emm_treatment_main <- emmeans(m5, ~ treatment, type = "response")
-# Get Letters:
-cld_treatment_main <- as.data.frame(cld(emm_treatment_main, adjust = "sidak", Letters = letters, reversed = TRUE))
-# Get P-values:
-p_treatment_main <- as.data.frame(contrast(emm_treatment_main, method = "pairwise", adjust = "sidak"))
-
-
-# =========================================================================
-# 4. Print all outputs to your console
-# =========================================================================
-print("--- Interaction: Treatment within Depth (LETTERS & P-VALUES) ---")
-print(cld_interaction_A)
-print(p_interaction_A)
-
-print("--- Interaction: Depth within Treatment (LETTERS & P-VALUES) ---")
-print(cld_interaction_B)
-print(p_interaction_B)
-
-print("--- Main Effect: Depth (LETTERS & P-VALUES) ---")
-print(cld_depth_main)
-print(p_depth_main)
-
-print("--- Main Effect: Treatment (LETTERS & P-VALUES) ---")
-print(cld_treatment_main)
-print(p_treatment_main)
-
-
-```
 
 
 # P VALUE CORRECTION!!
@@ -2292,11 +1265,11 @@ for (model_name in names(models)) {
   
   # Get Anova table based on model type
   if (inherits(model, "glmmTMB")) {
-    anova_table <- as.data.frame(car::Anova(model, type = "II", test = "Chisq"))
+    anova_table <- as.data.frame(car::Anova(model, type = "III", test = "Chisq"))
     raw_p <- anova_table[, "Pr(>Chisq)"]
     test_type <- "Chisq"
   } else if (inherits(model, "lmerMod")) {
-    anova_table <- as.data.frame(car::Anova(model, type = "II", test = "F"))
+    anova_table <- as.data.frame(car::Anova(model, type = "III", test = "F"))
     raw_p <- anova_table[, "Pr(>F)"]
     test_type <- "F"
   } else {
@@ -2485,481 +1458,6 @@ summary_by_group <- data.frame(
 
 
 ```
-
-
-
-
-# 8. Figures: boxplots
-
-
-
-
-
-```{r}
-ps_RA <- transform(ps, "compositional")
-
-ps_x <- aggregate_rare(ps_RA, level = 'family', detection = 0/100, prevalence = 0/140)
-ps_x
-
-
-tax <- as.data.frame(tax_table(ps_x))
-
-meta <- meta(ps)
-
-meta$sample_type <- factor(meta$sample_type, levels = c("forest", "meadow", "organic", "conventional"))
-sample_data(ps_x) <- sample_data(meta)
-
-ps_x
-```
-
-
-
-```{r}
-ps_y <- ps_x
-```
-
-
-
-```{r}
-## get the otu table
-gene_data <- as.data.frame(otu_table(ps_y))
-gene_data <- as.data.frame(t(gene_data))
-
-metadata <- meta(ps_y)
-
-metadata$Layer <- gsub("...", "-", metadata$depth, fixed = TRUE)
-
-metadata$Layer[metadata$Layer=="40-"] <- "40-80"
-
-
-metadata$Layer[metadata$Layer=="0-10"] <- "0-10 cm"
-metadata$Layer[metadata$Layer=="10-20"] <- "10-20 cm"
-metadata$Layer[metadata$Layer=="20-30"] <- "20-30 cm"
-metadata$Layer[metadata$Layer=="30-40"] <- "30-40 cm"
-metadata$Layer[metadata$Layer=="40-80"] <- "40-80 cm"
-
-metadata$Layer <- as.factor(metadata$Layer)
-levels(metadata$Layer)
-
-metadata$Treatment <- metadata$sample_type
-metadata$Treatment <- as.character(metadata$Treatment)
-
-metadata$Treatment[metadata$Treatment=="forest"] <- "Forest"
-metadata$Treatment[metadata$Treatment=="meadow"] <- "Meadow"
-metadata$Treatment[metadata$Treatment=="organic"] <- "Organic"
-metadata$Treatment[metadata$Treatment=="conventional"] <- "Conventional"
-
-```
-
-```{r}
-names(gene_data)
-```
-
-## 8.1. AA
-
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-AA <- ggplot(df, aes(x = Layer, y = AA, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "AA") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-AA
-
-```
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-## 8.2. CBM
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-CBM <- ggplot(df, aes(x = Layer, y = CBM, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "CBM") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-CBM
-
-```
-
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-## 8.3. CE
-
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-CE <- ggplot(df, aes(x = Layer, y = CE, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "CE") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-CE
-
-```
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-
-## 8.4. cohesin
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-cohesin <- ggplot(df, aes(x = Layer, y = cohesin, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "Cohesin") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-cohesin
-
-```
-
-
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-
-## 8.5. GH
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-GH <- ggplot(df, aes(x = Layer, y = GH, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "GH") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-GH
-
-```
-
-
-
-
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-
-## 8.6. GT
-
-
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-GT <- ggplot(df, aes(x = Layer, y = GT, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "GT") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-GT
-
-```
-
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-
-
-## 8.7.PL
-
-
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-PL <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-PL <- ggplot(df, aes(x = Layer, y = PL, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "PL") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-PL
-
-```
-
-
-
-
-
-```{r}
-names(gene_data)
-```
-
-
-
-
-## 8.8. SLH
-
-
-
-
-```{r}
-my_colour <-  c('0-10 cm' = "#387212", '10-20 cm' = "#ADC476", '20-30 cm' = "#D8D2BA",'30-40 cm' = "#907852", '40-80 cm' = "#6A4C3A")
-
-#left join
-df <- merge(metadata, gene_data, by=0, all.x=TRUE)
-
-SLH <- ggplot(df, aes(x = Layer, y = SLH, fill = Layer)) +
-  geom_boxplot(outlier.shape = NA) +  
-  geom_jitter(
-    aes(fill = Layer),
-    shape = 21,
-    color = "black",
-    stroke = 0.3,
-    width = 0.2,
-    alpha = 0.5,
-    size = 2
-  ) +  
-  scale_fill_manual(values = my_colour) +
-  stat_summary(fun = "mean", geom = "point", shape = 15, size = 3, color = "black") +  
-  labs(x = "", y = "SLH") +  
-  facet_grid(. ~ sample_type, scales = "free_x", space = "free_x") +  # Facet by sample_type
-  theme_cowplot() +  
-  theme(
-    legend.position = "none",  
-    axis.title.y = element_text(size = 14),  
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(face = "bold"),
-    strip.background = element_rect(fill = "gray90"),  # Background for facet labels
-    strip.text = element_text(face = "bold", size = 12),  # Style for facet labels
-    panel.spacing = unit(1, "cm")
-  )
-
-SLH
-
-```
-
-
-
-
-
-
-
-
-
-```{r}
-rm(list = ls())
-```
-
 
 
 

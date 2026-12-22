@@ -32,7 +32,7 @@ library(tidyr)
 library(dplyr)
 library(stringr)
 
-setwd('C:\\Users\\lehakkin\\RStudio_computer')
+setwd('C:\\Users\\03299749\\OneDrive - Luonnonvarakeskus\\Työpöytä\\From_university_computer\\RStudio_computer\\RStudio_computer')
 
 # load the rpsB singleM data phyloseq object
 load(file = 'ps_clustered_97')#ps
@@ -81,10 +81,10 @@ MyPalette <- c(forest = "#1167b1", meadow = "#fbc02d", organic = "#8a8a8a", conv
 
 # chao
 chao <- meta %>%
-  group_by(sample_type, depth_numerical) %>%
+  group_by(treatment, depth_numerical) %>%
   summarise(mean = mean(chao1, na.rm = TRUE), se = (sd(chao1, na.rm = TRUE)/sqrt(length((chao1))))) %>%
   ungroup() %>%
-  ggplot(aes(y=mean, depth_numerical, color=sample_type)) +
+  ggplot(aes(y=mean, depth_numerical, color=treatment)) +
   geom_line(linetype = "dashed") +
   geom_point(size=3, position=position_dodge(1.2)) +
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se), width=.5, position=position_dodge(1.2)) + coord_flip() + scale_x_reverse() + theme(plot.title = element_text(size = 20, hjust = 0.5)) + theme(panel.border = element_rect(colour = "black", fill=NA, size=0.5)) + theme_cowplot() +
@@ -111,10 +111,10 @@ print(chao)
 ```{r}
 # shannon
 shannon <- meta %>%
-  dplyr::group_by(sample_type, depth_numerical) %>%
+  dplyr::group_by(treatment, depth_numerical) %>%
   dplyr::summarise(mean = mean(shannon, na.rm = TRUE), se = (sd(shannon, na.rm = TRUE)/sqrt(length((shannon))))) %>%
   dplyr::ungroup() %>%
-  ggplot(aes(y=mean, depth_numerical, color=sample_type)) +
+  ggplot(aes(y=mean, depth_numerical, color=treatment)) +
   geom_line(linetype = "dashed") +
   geom_point(size=3, position=position_dodge(1.2)) +
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se), width=.5, position=position_dodge(1.2)) + coord_flip() + scale_x_reverse() + theme(plot.title = element_text(size = 20, hjust = 0.5)) + theme(panel.border = element_rect(colour = "black", fill=NA, size=0.5)) + theme_cowplot() +
@@ -137,10 +137,10 @@ shannon
 
 # richness
 rich <- meta %>%
-  group_by(sample_type, depth_numerical) %>%
+  group_by(treatment, depth_numerical) %>%
   summarise(mean = mean(observed, na.rm = TRUE), se = (sd(observed, na.rm = TRUE)/sqrt(length((observed))))) %>%
   ungroup() %>%
-  ggplot(aes(y=mean, depth_numerical, color=sample_type)) +
+  ggplot(aes(y=mean, depth_numerical, color=treatment)) +
   geom_line(linetype = "dashed") +
   geom_point(size=3, position=position_dodge(1.2)) +
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se), width=.5, position=position_dodge(1.2)) + coord_flip() + scale_x_reverse() + theme(plot.title = element_text(size = 20, hjust = 0.5)) + theme(panel.border = element_rect(colour = "black", fill=NA, size=0.5)) + theme_cowplot() +
@@ -175,9 +175,9 @@ I dont' need to use or I shouldn't use poisson, which is meant for count data, o
 
 
 ```{r}
-meta <- subset(meta, sample_type!="forest")
+meta <- subset(meta, treatment!="forest")
 
-meta$treatment <- factor(meta$sample_type, 
+meta$treatment <- factor(meta$treatment, 
                             levels = c("meadow", "organic", "conventional"))
 
 levels(meta$treatment)
@@ -209,7 +209,7 @@ shapiro.test(meta$chao1)
 
 
 
-# 2. GLM
+# 2. GLMM
 
 
 ```{r}
@@ -239,7 +239,7 @@ library(multcomp)
 
 
 ```{r}
-mx <- glmmTMB(chao1 ~ depth * treatment + (1|plot), 
+mx <- glmmTMB(chao1 ~ depth * treatment + (1|plot/core), 
               data = meta, 
               tweedie(link = "log"),
               dispformula = ~ depth,  # Variance varies by depth!
@@ -249,7 +249,7 @@ mx <- glmmTMB(chao1 ~ depth * treatment + (1|plot),
 
 # 2. Check model diagnostics
 summary(mx)
-Anova(mx, type = "II", test = "Chisq")  # Type II tests
+Anova(mx, type = "III", test = "Chisq")  # Type II tests
 
 # 3. Validate residuals
 sim_res <- simulateResiduals(mx, n = 250)
@@ -257,7 +257,7 @@ plot(sim_res)
 testResiduals(sim_res)
 
 # 1. Test if you need it:
-mx0 <- glmmTMB(chao1 ~ depth * treatment + (1|plot), 
+mx0 <- glmmTMB(chao1 ~ depth * treatment + + (1|plot/core), 
               data = meta, 
               tweedie(link = "log"),
               control = glmmTMBControl(
@@ -274,7 +274,7 @@ anova(mx0, mx)  # If p < 0.05, include dispformula
 
 ```{r}
 # 1. Fit model (with singular fit - this is fine!)
-m1 <- glmmTMB(chao1 ~ depth * treatment + (1|plot), 
+m1 <- glmmTMB(chao1 ~ depth * treatment + + (1|plot/core), 
               data = meta, 
               tweedie(link = "log"),
               control = glmmTMBControl(
@@ -283,30 +283,9 @@ m1 <- glmmTMB(chao1 ~ depth * treatment + (1|plot),
 
 # 2. Check model diagnostics
 summary(m1)
-Anova(m1, type = "II", test = "Chisq")  # Type II tests
+Anova(m1, type = "III", test = "Chisq")  # Type II tests
 
-##########################
-logLik(m1)
-##########################
-# 1. Get predictions using ONLY the fixed effects (depth * treatment)
-# re.form = NA drops the random effects from the prediction
-fixed_preds <- predict(m1, type = "response", re.form = NA)
 
-# 2. Get predictions using BOTH fixed and random effects
-full_preds <- predict(m1, type = "response")
-
-# 3. Get your actual raw response data from the model
-raw_data <- m1$frame$chao1
-
-# 4. Compute manual R2 values
-R2_marginal_manual    <- var(fixed_preds) / var(raw_data)
-R2_conditional_manual <- var(full_preds) / var(raw_data)
-
-# Print results
-print(R2_marginal_manual)
-print(R2_conditional_manual)
-
-#########################
 
 # 3. Validate residuals
 sim_res <- simulateResiduals(m1, n = 250)
@@ -425,7 +404,7 @@ Let's first make PCoA ordination with axes 1 and 2.
 ```{r}
 # Post-Hoc Projections of environmental variables
 # envfit in vegan projects points onto vectors that have maximum correlation with corresponding environmental variables
-pcoa.env12 <- envfit(pcoa, meta[ ,c("pH_H2O", "EC_uScm", "C_g_per_kg", "N_gkg", "TP_gkg", "sample_type", "depth_numerical", "DOC_mgkg", "Pinorg_mgkg", "Porg_mgkg", "log_root", "C_per_N", "Feox_mmolkg", "Alox_mmolkg", "oxides_mmolkg", "PH2O_mgkg")], na.rm = TRUE, choices=c(1:2), permutations = 999)
+pcoa.env12 <- envfit(pcoa, meta[ ,c("pH_H2O", "EC_uScm", "C_g_per_kg", "N_gkg", "TP_gkg", "treatment", "depth_numerical", "DOC_mgkg", "Pinorg_mgkg", "Porg_mgkg", "log_root", "C_per_N", "Feox_mmolkg", "Alox_mmolkg", "oxides_mmolkg", "PH2O_mgkg")], na.rm = TRUE, choices=c(1:2), permutations = 999)
 
 
 # main effects
@@ -444,7 +423,7 @@ To plot (classical) mds (which is equivalent to PCoA) with ggplot a new datashee
 
 ```{r}
 site.scrs <- as.data.frame(scores(pcoa, display = "sites")) #save pcoa results into dataframe
-site.scrs <- cbind(site.scrs, soil_type = meta$sample_type) #add grouping variable "soil_type" to dataframe
+site.scrs <- cbind(site.scrs, soil_type = meta$treatment) #add grouping variable "soil_type" to dataframe
 site.scrs <- cbind(site.scrs, depth = meta$depth) #add grouping variable of depth
 
 head(site.scrs)
@@ -515,7 +494,7 @@ The phyloseq package PCoA gives the axis %
 #First lets run the PCoA with phyloseq to get the axis percentages (plot_ordination gives axis percentages)
 
 GP.ord <- ordinate(ps_RA, "PCoA", "bray")
-p2 = plot_ordination(ps_RA, GP.ord, type="samples", color="sample_type", shape="depth")
+p2 = plot_ordination(ps_RA, GP.ord, type="samples", color="treatment", shape="depth")
 p2
 ```
 
@@ -589,9 +568,9 @@ No forest!
 ```{r}
 
 # subset samples
-ps_RA <- subset_samples(ps_RA, sample_type != "forest")
+ps_RA <- subset_samples(ps_RA, treatment != "forest")
 
-meta <- subset(meta, sample_type != "forest")
+meta <- subset(meta, treatment != "forest")
 
 # You have only submitted samples, not OTUs. Define prevalence of each taxa
 # (in how many samples did each taxa appear at least once)
@@ -623,7 +602,7 @@ Betadisper first calculates the average distance of group members to the group c
 for management type
 
 ```{r}
-anova(betadisper(ps_RA_bray, meta$sample_type))
+anova(betadisper(ps_RA_bray, meta$treatment))
 ```
          
 
@@ -657,7 +636,7 @@ First, I will do PERMANOVA so that I include all management types (later without
 
 ```{r}
 # first with just soil type and strata option
-adonis2(formula = ps_RA_bray~ sample_type, data = meta, permutations = 9999, method = "bray", by = "margin", strata = meta$depth)
+adonis2(formula = ps_RA_bray~ treatment, data = meta, permutations = 9999, method = "bray", by = "margin", strata = meta$depth)
 ```
 
 Significant
@@ -669,10 +648,10 @@ Depth
 
 ```{r}
 # then with just depth and strata option
-adonis2(formula = ps_RA_bray~ depth, data = meta, permutations = 9999, method = "bray", by = "margin", strata = meta$sample_type)
+adonis2(formula = ps_RA_bray~ depth, data = meta, permutations = 9999, method = "bray", by = "margin", strata = meta$treatment)
 ```
 
-Depth has a larger effect than treatment (sample_type). So, let's put it first in the model
+Depth has a larger effect than treatment (treatment). So, let's put it first in the model
 
 ### 2.2.4. Run final PERMANOVA
 
@@ -682,7 +661,7 @@ For the full model it matters which "by" option we choose. When by="terms" signi
 
 
 ```{r}
-final <- adonis2(formula = ps_RA_bray ~ depth * sample_type, data = meta, permutations = 9999, method = "bray", by = "terms")
+final <- adonis2(formula = ps_RA_bray ~ depth * treatment, data = meta, permutations = 9999, method = "bray", by = "terms", strata = meta$core)
 final
 ```
 
@@ -761,7 +740,7 @@ ps_RA <- microbiome::aggregate_rare(ps_RA, level = 'phylum', detection = 3/140, 
 #create data table
 ps_RA_phyla_df <-  psmelt(ps_RA)
 
-ps_RA_phyla_df$sample_type <- factor(ps_RA_phyla_df$sample_type, levels = c("forest", "meadow", "organic", "conventional"))
+ps_RA_phyla_df$treatment <- factor(ps_RA_phyla_df$treatment, levels = c("forest", "meadow", "organic", "conventional"))
 
 
 
@@ -802,7 +781,7 @@ ps_RA_phyla_df$Depth[ps_RA_phyla_df$Depth=="30-40"] <- "30-40 cm"
 ps_RA_phyla_df$Depth[ps_RA_phyla_df$Depth=="40-80"] <- "40-80 cm"
 
 #Create a plot
-phylumF  <- ggplot(ps_RA_phyla_df, aes(x = Depth ,y = Abundance, fill = phylum)) + geom_bar(stat="identity", position="fill") + scale_fill_manual(values = cbbPalette) + facet_grid (cols = vars(sample_type)) + geom_bar(stat="identity", position="fill") + scale_fill_manual(values = cbbPalette) + theme(panel.border = element_rect(colour = "black", fill=NA, size=0.5)) + theme_cowplot() +
+phylumF  <- ggplot(ps_RA_phyla_df, aes(x = Depth ,y = Abundance, fill = phylum)) + geom_bar(stat="identity", position="fill") + scale_fill_manual(values = cbbPalette) + facet_grid (cols = vars(treatment)) + geom_bar(stat="identity", position="fill") + scale_fill_manual(values = cbbPalette) + theme(panel.border = element_rect(colour = "black", fill=NA, size=0.5)) + theme_cowplot() +
   theme(axis.text = element_text(size=14),
         axis.title = element_text(size=18),
         legend.text = element_text(size=16),
@@ -827,7 +806,7 @@ ps_RA <- microbiome::aggregate_rare(ps_RA, level = 'phylum', detection = 0/140, 
 #create data table
 ps_RA_phyla_df <-  psmelt(ps_RA)
 
-ps_RA_phyla_df$sample_type <- factor(ps_RA_phyla_df$sample_type, levels = c("forest", "meadow", "organic", "conventional"))
+ps_RA_phyla_df$treatment <- factor(ps_RA_phyla_df$treatment, levels = c("forest", "meadow", "organic", "conventional"))
 
 MySummary <- ps_RA_phyla_df %>%
   group_by(phylum, depth) %>%
@@ -838,7 +817,7 @@ MySummary
 same without forest
 
 ```{r}
-ps.x <- subset_samples(ps, sample_type!="forest")
+ps.x <- subset_samples(ps, treatment!="forest")
 ps.x_RA <- transform(ps.x, "compositional")
 ps.x_RA <- microbiome::aggregate_rare(ps.x_RA, level = 'phylum', detection = 0/140, prevalence = 0/140)
 
@@ -846,10 +825,10 @@ ps.x_RA <- microbiome::aggregate_rare(ps.x_RA, level = 'phylum', detection = 0/1
 #create data table
 ps_RA_phyla_df <-  psmelt(ps.x_RA)
 
-ps_RA_phyla_df$sample_type <- factor(ps_RA_phyla_df$sample_type, levels = c("forest", "meadow", "organic", "conventional"))
+ps_RA_phyla_df$treatment <- factor(ps_RA_phyla_df$treatment, levels = c("forest", "meadow", "organic", "conventional"))
 
 MySummary <- ps_RA_phyla_df %>%
-  group_by(phylum, sample_type) %>%
+  group_by(phylum, treatment) %>%
   summarize(mean_abund = mean(Abundance, na.rm=TRUE)) 
 MySummary
 ```
@@ -911,7 +890,7 @@ ps_RA <- transform(ps, "compositional")
 ps_RA
   
 #To remove those from your phyloseq object
-ps_y <- subset_samples(ps_RA, sample_type!="forest")
+ps_y <- subset_samples(ps_RA, treatment!="forest")
 #This will return a ps object with the samples removed
 
 # You have only submitted samples, not OTUs. Define prevalence of each taxa
@@ -953,7 +932,7 @@ metadata$Layer[metadata$Layer=="40-80"] <- "40-80 cm"
 metadata$Layer <- as.factor(metadata$Layer)
 levels(metadata$Layer)
 
-metadata$Treatment <- metadata$sample_type
+metadata$Treatment <- metadata$treatment
 metadata$Treatment <- as.character(metadata$Treatment)
 
 metadata$Treatment[metadata$Treatment=="forest"] <- "Forest"
@@ -988,7 +967,7 @@ We will also run without the meadow to be able to compare the organic and conven
 
 ```{r}
 #To remove those from your phyloseq object
-ps_y <- subset_samples(ps_RA, sample_type!="forest" & sample_type!="meadow")
+ps_y <- subset_samples(ps_RA, treatment!="forest" & treatment!="meadow")
 #This will return a ps object with the samples removed
 
 # You have only submitted samples, not OTUs. Define prevalence of each taxa
@@ -1031,7 +1010,7 @@ metadata$Layer[metadata$Layer=="40-80"] <- "40-80 cm"
 metadata$Layer <- as.factor(metadata$Layer)
 levels(metadata$Layer)
 
-metadata$Treatment <- metadata$sample_type
+metadata$Treatment <- metadata$treatment
 metadata$Treatment <- as.character(metadata$Treatment)
 
 metadata$Treatment[metadata$Treatment=="forest"] <- "Forest"
